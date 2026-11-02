@@ -28,10 +28,31 @@ public static class GameConfig
 
     // ---------- Player ----------
     public static float PlayerSpeed => Pixels("PlayerSpeedPx", 160f);
-    public static int PlayerMaxLives => Integer("PlayerMaxLives", 8);
-    public static int PlayerStartLives => Integer("PlayerStartLives", 8);
+    public static int PlayerStartLives => Integer(ByDifficulty("MaxLives"), 8);
     public static float InvulnerabilitySeconds => Number("InvulnerabilitySeconds", 1.5f);
     public static int HeartPickupLives => Integer("HeartPickupLives", 1);
+
+    // ---------- Difficulty (the TXT holds one value per difficulty: Key + Easy / Medium / Hard) ----------
+    public static int DefaultDifficulty => Integer("DefaultDifficulty", 1);
+    public static int PlayerMaxLives => Integer(ByDifficulty("MaxLives"), 8);
+    public static float MonsterSpeedMultiplier => Number(ByDifficulty("MonsterSpeedMultiplier"), 1f);
+    public static float BatteryDrainMultiplier => Number(ByDifficulty("BatteryDrainMultiplier"), 1f);
+
+    // ---------- Audio ----------
+    public static float DefaultMusicVolume => Number("DefaultMusicVolume", 0.7f);
+    public static float DefaultSfxVolume => Number("DefaultSfxVolume", 0.8f);
+    public static bool MenuMusicEnabled => Number("MenuMusicEnabled", 1f) > 0.5f;
+    public static float MusicLevelVolume => Number("MusicLevelVolume", 1f);
+    public static float ButtonClickVolume => Number("ButtonClickVolume", 1f);
+    public static float MonsterHitVolume => Number("MonsterHitVolume", 1f);
+    public static float AmbienceVolume => Number("AmbienceVolume", 0.6f);
+    public static float BeamSoundVolume => Number("BeamSoundVolume", 1f);
+
+    // ---------- Progress ----------
+    public static bool UnlockAllLevels => Number("UnlockAllLevels", 0f) > 0.5f;
+    public static float LockedLevelBrightness => Number("LockedLevelBrightness", 0.25f);
+
+
 
     // ---------- Flashlight ----------
     public static float BeamAngle => Number("BeamAngleDeg", 60f);
@@ -68,9 +89,8 @@ public static class GameConfig
     public static float MonsterPatrolSpeedFactor => Number("MonsterPatrolSpeedFactor", 0.6f);
     public static float MonsterDetectRadius => Pixels("MonsterDetectRadiusPx", 192f);
     public static float MonsterLoseSightSeconds => Number("MonsterLoseSightSeconds", 1.5f);
-    public static float MonsterBlindSeconds => Number("MonsterBlindSeconds", 2.5f);
-    public static float MonsterTrailSpacing => Pixels("MonsterTrailSpacingPx", 16f);
-    public static int MonsterTrailMaxPoints => Integer("MonsterTrailMaxPoints", 64);
+    public static float MonsterBlindSeconds => Number("MonsterBlindSeconds", 2f);
+    public static float MonsterRepelSpeedFactor => Number("MonsterRepelSpeedFactor", 1f);
     public static float MonsterMaxHealth => Number("MonsterMaxHealth", 3f);
     public static float FocusDamagePerSecond => Number("FocusDamagePerSecond", 0f);
 
@@ -79,6 +99,20 @@ public static class GameConfig
     public static float CameraDeadZoneHeight => Pixels("CameraDeadZoneHeightPx", 96f);
     public static float CameraFollowSharpness => Number("CameraFollowSharpness", 8f);
 
+    // ---------- Super Lantern ----------
+    public static float SuperLanternDuration => Number("SuperLanternDuration", 6f);
+    public static float SuperLanternRadius => Pixels("SuperLanternRadiusPx", 96f);
+    public static Color SuperLanternColor => HexColor("SuperLanternColor", "BFE4FF");
+    public static float SuperLanternIntensity => Number("SuperLanternIntensity", 1f);
+    public static float SuperLanternRepelSpeed => Pixels("SuperLanternRepelSpeedPx", 200f);
+
+    // ---------- Mask ----------
+    public static float MaskDuration => Number("MaskDuration", 20f);
+
+    // ---------- Shockwave ----------
+    public static float ShockwaveRadius => Pixels("ShockwaveRadiusPx", 128f);
+    public static float ShockwaveStunSeconds => Number("ShockwaveStunSeconds", 10f);
+
     // ------------------------------------------------------------------
     // Parsing helpers
     // ------------------------------------------------------------------
@@ -86,6 +120,7 @@ public static class GameConfig
     private static float Pixels(string key, float fallbackPixels) => Number(key, fallbackPixels) / PixelsPerUnit;
 
     private static int Integer(string key, int fallback) => Mathf.RoundToInt(Number(key, fallback));
+    private static string ByDifficulty(string name) => name + GameSettings.CurrentDifficulty;
 
     private static float Number(string key, float fallback)
     {

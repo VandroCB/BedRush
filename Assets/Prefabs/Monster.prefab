@@ -85,7 +85,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7368229346995819785, guid: fdda4a122166e6440a50dff8da79b890, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.13756847, g: 1, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -188,3 +188,4 @@ MonoBehaviour:
   player: {fileID: 0}
   sprite: {fileID: 0}
   blindedColor: {r: 1, g: 1, b: 0.55, a: 1}
+  stunnedColor: {r: 0.55, g: 0.65, b: 1, a: 1}

@@ -48,6 +48,7 @@ public class PlayerHealth : MonoBehaviour
 
         Lives = Mathf.Max(0, Lives - amount);
         _invulnerableUntil = Time.time + GameConfig.InvulnerabilitySeconds;
+        AudioManager.PlayMonsterHit();
         LivesChanged?.Invoke(Lives, MaxLives);
 
         if (IsDead)

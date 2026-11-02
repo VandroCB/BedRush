@@ -21,7 +21,8 @@ public class Monster : MonoBehaviour
     {
         Patrol,
         Chase,
-        Retreat
+        Retreat,
+        Stunned
     }
 
     [Header("Behaviour")]
@@ -42,22 +43,33 @@ public class Monster : MonoBehaviour
     [SerializeField] private SpriteRenderer sprite;
     [SerializeField] private Color blindedColor = new Color(1f, 1f, 0.55f);
 
+    [SerializeField] private Color stunnedColor = new Color(0.55f, 0.65f, 1f);
+
+    private bool _repelledThisStep;
+    private bool _repelled;
+    private Vector2 _repelDirection;
+    private float _stunTimer;
+    private PlayerPowerUps _playerPowerUps;
+
     // True while it is blinded and walking back. A blinded monster can't hurt the player.
     public bool IsBlinded => _state == State.Retreat;
+    public bool IsStunned => _state == State.Stunned;
+
+    private Vector2 _retreatDirection;
 
     private Rigidbody2D _rigidbody;
     private Vector2[] _patrolPositions;
     private int _patrolIndex;
     private State _state = State.Patrol;
 
-    private readonly List<Vector2> _trail = new();
     private Vector2 _lastKnownPlayerPosition;
     private float _loseSightTimer;
     private float _retreatTimer;
     private float _health;
+    private float _speedMultiplier = 1f;
     private Color _normalColor = Color.white;
 
-    private float Speed
+    private float BaseSpeed
     {
         get
         {
@@ -69,6 +81,7 @@ public class Monster : MonoBehaviour
             }
         }
     }
+    private float Speed => BaseSpeed * _speedMultiplier;
 
     private void Awake()
     {
@@ -76,6 +89,7 @@ public class Monster : MonoBehaviour
         _rigidbody.gravityScale = 0f;
         _rigidbody.freezeRotation = true;
         _rigidbody.interpolation = RigidbodyInterpolation2D.Interpolate;
+        _speedMultiplier = GameConfig.MonsterSpeedMultiplier;
 
         _health = GameConfig.MonsterMaxHealth;
 
@@ -92,31 +106,46 @@ public class Monster : MonoBehaviour
     {
         if (player == null)
             player = FindAnyObjectByType<PlayerHealth>();
+        if (player != null)
+            _playerPowerUps = player.GetComponent<PlayerPowerUps>();
     }
 
     private void Update()
     {
         if (sprite != null)
-            sprite.color = IsBlinded ? blindedColor : _normalColor;
+            sprite.color = IsStunned ? stunnedColor : IsBlinded ? blindedColor : _normalColor;
     }
 
     // All the 'CPU' movement happens in the physics loop.
     private void FixedUpdate()
     {
-        Vector2 velocity;
+        if (_state == State.Stunned)
+        {
+            _stunTimer -= Time.fixedDeltaTime;
+            if (_stunTimer <= 0f)
+            {
+                _rigidbody.simulated = true;   // physics and hitbox back on
+                _state = State.Patrol;
+            }
+            return;
+        }
 
         if (_state == State.Retreat)
         {
-            velocity = Retreat();
-        }
-        else
-        {
-            UpdateAwareness();
-            velocity = _state == State.Chase ? MoveToward(_lastKnownPlayerPosition, Speed) : Patrol();
-            RecordTrail();
+            _retreatTimer -= Time.fixedDeltaTime;
+            if (_retreatTimer > 0f)
+            {
+                _rigidbody.linearVelocity =
+                    _retreatDirection * Speed * GameConfig.MonsterRepelSpeedFactor;
+                return;
+            }
+
+            _state = State.Patrol;   // retreat is over: continue below with normal behaviour
         }
 
-        _rigidbody.linearVelocity = velocity;
+        UpdateAwareness();
+
+        _rigidbody.linearVelocity = _state == State.Chase ? MoveToward(_lastKnownPlayerPosition, Speed) : Patrol(); ;
     }
 
     private void OnCollisionStay2D(Collision2D collision)
@@ -130,8 +159,11 @@ public class Monster : MonoBehaviour
     }
 
     // Called every physics step the focused flashlight beam is on this monster.
+    /*
     public void HitByFocusBeam(float deltaTime)
     {
+
+
         _state = State.Retreat;
         _retreatTimer = GameConfig.MonsterBlindSeconds;
 
@@ -142,6 +174,48 @@ public class Monster : MonoBehaviour
             if (_health <= 0f)
                 Disappear();
         }
+    }
+    */
+
+
+    // Pushes the monster away along a straight line for 'seconds'. Calling it again renews the effect. Ignored while stunned.
+    public void Repel(Vector2 direction, float seconds)
+    {
+        if (_state == State.Stunned || direction.sqrMagnitude < 0.0001f)
+            return;
+
+        _retreatTimer = _state == State.Retreat ? Mathf.Max(_retreatTimer, seconds) : seconds;
+        _retreatDirection = direction.normalized;
+        _state = State.Retreat;
+    }
+
+    // Called every physics step the focused flashlight beam is on this monster. 'direction' is the beam's direction (from the player outwards).
+    public void HitByFocusBeam(Vector2 direction, float deltaTime)
+    {
+        Repel(direction, GameConfig.MonsterBlindSeconds);
+
+        float damagePerSecond = GameConfig.FocusDamagePerSecond;
+        if (damagePerSecond > 0f)
+        {
+            _health -= damagePerSecond * deltaTime;
+            if (_health <= 0f)
+            {
+                Disappear();
+            }
+        }
+    }
+
+    // Knocks the monster out. Its physics body is switched off, so every collider on it stops existing and the player can walk over it.
+    public void Stun(float seconds)
+    {
+        if (_state != State.Stunned)
+        {
+            _rigidbody.linearVelocity = Vector2.zero;
+            _rigidbody.simulated = false;
+        }
+
+        _state = State.Stunned;
+        _stunTimer = seconds;
     }
 
     // Removes the monster (killed, or the level ended).
@@ -154,8 +228,24 @@ public class Monster : MonoBehaviour
 
     private void UpdateAwareness()
     {
-        if (CanSeePlayer())
+        /*
+        bool maskOn = false;
+        if (_playerPowerUps != null)
         {
+            maskOn = _playerPowerUps.MaskActive;
+        }
+        */
+
+        bool maskOn = _playerPowerUps != null ? _playerPowerUps.MaskActive : false;
+
+
+        if (CanSeePlayer() && !maskOn)
+        {
+            /*
+            // checks if the player has the mask
+            if (_playerPowerUps != null && _playerPowerUps.MaskActive)
+                return;
+            */
             _lastKnownPlayerPosition = player.transform.position;
             _loseSightTimer = GameConfig.MonsterLoseSightSeconds;
             _state = State.Chase;
@@ -163,7 +253,8 @@ public class Monster : MonoBehaviour
         else if (_state == State.Chase)
         {
             _loseSightTimer -= Time.fixedDeltaTime;
-            if (_loseSightTimer <= 0f)
+            //check here in case of issues with mask while being chased
+            if (_loseSightTimer <= 0f || maskOn)
                 _state = State.Patrol;
         }
     }
@@ -200,34 +291,7 @@ public class Monster : MonoBehaviour
     }
 
     // Walks back over the breadcrumbs, until the blind timer runs out or the trail is empty.
-    private Vector2 Retreat()
-    {
-        _retreatTimer -= Time.fixedDeltaTime;
-
-        while (_trail.Count > 0 && Vector2.Distance(_rigidbody.position, _trail[_trail.Count - 1]) < 0.1f)
-            _trail.RemoveAt(_trail.Count - 1);
-
-        if (_retreatTimer <= 0f || _trail.Count == 0)
-        {
-            _state = State.Patrol;
-            return Vector2.zero;
-        }
-
-        return MoveToward(_trail[_trail.Count - 1], Speed);
-    }
-
-    private void RecordTrail()
-    {
-        Vector2 position = _rigidbody.position;
-
-        if (_trail.Count > 0 && Vector2.Distance(position, _trail[_trail.Count - 1]) < GameConfig.MonsterTrailSpacing)
-            return;
-
-        _trail.Add(position);
-
-        if (_trail.Count > GameConfig.MonsterTrailMaxPoints)
-            _trail.RemoveAt(0);
-    }
+    
 
     // Velocity towards a point; never overshoots it within one physics step.
     private Vector2 MoveToward(Vector2 target, float speed)

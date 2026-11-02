@@ -72,10 +72,10 @@ MonsterDetectRadiusPx = 192
 # Seconds a monster keeps hunting the last place it saw the player
 MonsterLoseSightSeconds = 1.5
 # Seconds a blinded monster walks back along its own steps (after the beam leaves it)
-MonsterBlindSeconds = 2.5
-# Breadcrumb spacing and max count used to remember "its own steps"
-MonsterTrailSpacingPx = 16
-MonsterTrailMaxPoints = 64
+MonsterBlindSeconds = 0.1
+# Speed of a repelled monster, as a multiple of its tier speed
+MonsterRepelSpeedFactor = 0.5
+
 MonsterMaxHealth = 3
 # Damage per second the focused beam does. 0 = the beam only blinds and repels.
 # Set e.g. 1 to make the focused beam also kill monsters (MonsterMaxHealth / this = seconds to kill).
@@ -87,3 +87,55 @@ CameraDeadZoneWidthPx = 8
 CameraDeadZoneHeightPx = 6
 # How snappily the camera catches up (0 = instant)
 CameraFollowSharpness = 2
+
+# ----- Super Lantern power-up ------------------------------------------------
+SuperLanternDuration = 6
+SuperLanternRadiusPx = 96
+SuperLanternColor = BFE4FF
+SuperLanternIntensity = 1
+# Speed at which monsters are pushed out of the halo (make it higher than PlayerSpeedPx, or walking towards a monster would catch up with it)
+SuperLanternRepelSpeedPx = 200
+
+# ----- Mask power-up ---------------------------------------------------------
+MaskDuration = 20
+
+# ----- Shockwave power-up ----------------------------------------------------
+ShockwaveRadiusPx = 128
+# Seconds a monster stays knocked out (its hitbox is off during this time)
+ShockwaveStunSeconds = 10
+
+
+# ----- Difficulty --------------------------------------------------------------
+# Used the first time the game runs (0 = Easy, 1 = Medium, 2 = Hard). After that the player's choice is saved.
+DefaultDifficulty = 1
+# Max hearts per difficulty
+MaxLivesEasy = 8
+MaxLivesMedium = 6
+MaxLivesHard = 4
+# Multiplies the speed of every monster
+MonsterSpeedMultiplierEasy = 0.75
+MonsterSpeedMultiplierMedium = 1
+MonsterSpeedMultiplierHard = 1.3
+# Multiplies how fast the battery drains
+BatteryDrainMultiplierEasy = 0.7
+BatteryDrainMultiplierMedium = 1
+BatteryDrainMultiplierHard = 1.4
+
+# ----- Audio -----------------------------------------------------------------
+# Volumes go from 0 to 1. Used until the player changes them in Settings.
+DefaultMusicVolume = 0.7
+DefaultSfxVolume = 0.8
+# 1 = the main menu music can play, 0 = it never plays (the Settings toggle is then ignored)
+MenuMusicEnabled = 1
+# Extra volume per sound (multiplies the Settings volume)
+MusicLevelVolume = 1
+ButtonClickVolume = 1
+MonsterHitVolume = 1
+AmbienceVolume = 0.6
+BeamSoundVolume = 1
+
+# ----- Progress --------------------------------------------------------------
+# 1 = every level starts unlocked (for testing)
+UnlockAllLevels = 0
+# How bright the thumbnail of a locked level is (1 = normal, 0 = black)
+LockedLevelBrightness = 0.25

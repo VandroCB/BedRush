@@ -38,11 +38,15 @@ public class Flashlight : MonoBehaviour
     private float _currentAngle;
     private float _currentRange;
 
+    private bool _wasFocused;
+    private float _drainMultiplier = 1f;
+
     private void Awake()
     {
         Battery = Mathf.Clamp(GameConfig.BatteryStartPercent, 0f, MaxBattery);
         _currentAngle = GameConfig.BeamAngle;
         _currentRange = GameConfig.BeamRange;
+        _drainMultiplier = GameConfig.BatteryDrainMultiplier;
 
         if (aimCamera == null)
             aimCamera = Camera.main;
@@ -60,6 +64,23 @@ public class Flashlight : MonoBehaviour
         ReadInput();
         DrainBattery();
         UpdateBeamLight();
+        UpdateBeamSound();
+    }
+
+    // Starts / stops the beam sound (placeholder clip) when the focus changes.
+    private void UpdateBeamSound()
+    {
+        if (IsFocused == _wasFocused)
+            return;
+
+        _wasFocused = IsFocused;
+        AudioManager.SetBeamActive(IsFocused);
+    }
+
+    private void OnDisable()
+    {
+        _wasFocused = false;
+        AudioManager.SetBeamActive(false);
     }
 
     // Physicas loop: focus beam interacts with monster
@@ -82,7 +103,7 @@ public class Flashlight : MonoBehaviour
 
         Monster monster = hit.collider.GetComponentInParent<Monster>();
         if (monster != null)
-            monster.HitByFocusBeam(Time.fixedDeltaTime);
+            monster.HitByFocusBeam(AimDirection, Time.fixedDeltaTime);
     }
 
     // Adds battery (clamped to 100%). 
@@ -120,7 +141,7 @@ public class Flashlight : MonoBehaviour
             return;
 
         float rate = IsFocused ? GameConfig.BatteryDrainFocus : GameConfig.BatteryDrainNormal;
-        Battery = Mathf.Max(0f, Battery - rate * Time.deltaTime);
+        Battery = Mathf.Max(0f, Battery - rate * _drainMultiplier * Time.deltaTime);
     }
 
     private void UpdateBeamLight()

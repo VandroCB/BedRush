@@ -20,6 +20,11 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private GameObject winPanel;
     [Tooltip("Shown when the player loses all lives")]
     [SerializeField] private GameObject losePanel;
+    [Header("Menus")]
+    [Tooltip("The Level Catalog asset (used to find the next level)")]
+    [SerializeField] private LevelCatalog catalog;
+    [Tooltip("'Next level' button of the win panel. Hidden when there is no next level")]
+    [SerializeField] private GameObject nextLevelButton;
 
     public bool LevelEnded { get; private set; }
 
@@ -55,6 +60,8 @@ public class LevelManager : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+            RestartLevel();
     }
 
     // Called by the bed
@@ -67,6 +74,12 @@ public class LevelManager : MonoBehaviour
         // Make monsters active on the scene disappear. Excludes inactive elements.
         foreach (Monster monster in FindObjectsByType<Monster>(FindObjectsInactive.Exclude))
             monster.Disappear();
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        GameProgress.MarkCompleted(sceneName);   // unlocks the next level
+
+        if (nextLevelButton != null)
+            nextLevelButton.SetActive(catalog != null && catalog.GetNext(sceneName) != null);
 
         if (winPanel != null)
             winPanel.SetActive(true);
@@ -87,13 +100,39 @@ public class LevelManager : MonoBehaviour
     private void EndLevel()
     {
         LevelEnded = true;
-
+        /*
         if (player.TryGetComponent(out PlayerMovement movement))
             movement.MovementEnabled = false;
 
         if (player.TryGetComponent(out Flashlight flashlight))
             flashlight.ControlEnabled = false;
-
+        */
+        SetPlayerControl(false);
         Time.timeScale = 0f; // freezes physics, monsters and timers
+        
+    }
+
+    // Switches the player's inputs on or off (used by the end screens and the pause menu).
+    public void SetPlayerControl(bool enabled)
+    {
+        if (player.TryGetComponent(out PlayerMovement movement))
+            movement.MovementEnabled = enabled;
+
+        if (player.TryGetComponent(out Flashlight flashlight))
+            flashlight.ControlEnabled = enabled;
+
+        if (player.TryGetComponent(out PlayerPowerUps powerUps))
+            powerUps.ControlEnabled = enabled;
+    }
+
+    public void RestartLevel() => SceneFlow.RestartCurrentLevel();
+
+    public void ExitToLevelSelect() => SceneFlow.ExitToLevelSelect();
+
+    public void LoadNextLevel()
+    {
+        LevelCatalog.Entry next = catalog != null ? catalog.GetNext(SceneManager.GetActiveScene().name) : null;
+        if (next != null)
+            SceneFlow.LoadLevel(next.sceneName);
     }
 }
