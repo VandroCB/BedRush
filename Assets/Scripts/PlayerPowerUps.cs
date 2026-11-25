@@ -32,6 +32,8 @@ public class PlayerPowerUps : MonoBehaviour
     public bool SuperLanternActive => SuperLanternTimeLeft > 0f;
     public bool MaskActive => MaskTimeLeft > 0f;
     public bool HasShockwave { get; private set; }
+    public bool HasStoredMask { get; private set; }
+    public bool HasStoredSuperLantern { get; private set; }
 
     // Switched off by the LevelManager (end screens) and the pause menu.
     public bool ControlEnabled { get; set; } = true;
@@ -123,6 +125,44 @@ public class PlayerPowerUps : MonoBehaviour
         if (!wasActive)
             ApplyMaskLook(true);
     }
+    public bool TryStoreMask()
+    {
+        if (HasStoredMask)
+            return false;
+
+        HasStoredMask = true;
+        return true;
+    }
+
+    public bool TryStoreSuperLantern()
+    {
+        if (HasStoredSuperLantern)
+            return false;
+
+        HasStoredSuperLantern = true;
+        return true;
+    }
+
+    public bool TryUseStoredMask()
+    {
+        if (!ControlEnabled || !HasStoredMask)
+            return false;
+
+        HasStoredMask = false;
+        ActivateMask();
+        return true;
+    }
+
+    public bool TryUseStoredSuperLantern()
+    {
+        if (!ControlEnabled || !HasStoredSuperLantern)
+            return false;
+
+        HasStoredSuperLantern = false;
+        ActivateSuperLantern();
+        return true;
+    }
+
     //Returns false if the player already has one (the pickup stays on the floor).
     public bool TryPickShockwave()
     {

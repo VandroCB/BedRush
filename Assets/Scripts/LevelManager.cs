@@ -27,19 +27,20 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private GameObject nextLevelButton;
 
     public bool LevelEnded { get; private set; }
+    internal PlayerHealth Player => player;
 
     private void Awake()
     {
         Instance = this;
         Time.timeScale = 1f;
 
-        if (winPanel != null) winPanel.SetActive(false);
-        if (losePanel != null) losePanel.SetActive(false);
+        ShowEndScreen(null);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        player.Died += OnPlayerDied;
+        if (player != null)
+            player.Died += OnPlayerDied;
     }
 
     private void OnDestroy()
@@ -80,18 +81,10 @@ public class LevelManager : MonoBehaviour
         string sceneName = SceneManager.GetActiveScene().name;
         GameProgress.MarkCompleted(sceneName);   // unlocks the next level
 
-        int index = catalog != null ? catalog.IndexOf(sceneName) : -1;
-        if (index >= 0 && index == catalog.levels.Count - 1)
-        {
-            SceneFlow.ExitToMainMenu();
-            return;
-        }
-
         if (nextLevelButton != null)
             nextLevelButton.SetActive(catalog != null && catalog.GetNext(sceneName) != null);
 
-        if (winPanel != null)
-            winPanel.SetActive(true);
+        ShowEndScreen(winPanel);
     }
 
     // Self explanatory lol
@@ -102,8 +95,17 @@ public class LevelManager : MonoBehaviour
 
         EndLevel();
 
-        if (losePanel != null)
-            losePanel.SetActive(true);
+        ShowEndScreen(losePanel);
+    }
+
+    private void ShowEndScreen(GameObject panel)
+    {
+        if (winPanel != null && winPanel != panel)
+            winPanel.SetActive(false);
+        if (losePanel != null && losePanel != panel)
+            losePanel.SetActive(false);
+        if (panel != null)
+            panel.SetActive(true);
     }
 
     private void EndLevel()
@@ -124,6 +126,9 @@ public class LevelManager : MonoBehaviour
     // Switches the player's inputs on or off (used by the end screens and the pause menu).
     public void SetPlayerControl(bool enabled)
     {
+        if (player == null)
+            return;
+
         if (player.TryGetComponent(out PlayerMovement movement))
             movement.MovementEnabled = enabled;
 
@@ -138,10 +143,20 @@ public class LevelManager : MonoBehaviour
 
     public void ExitToLevelSelect() => SceneFlow.ExitToLevelSelect();
 
-    public void LoadNextLevel()
+    public void LoadNextLevel() => TryAdvanceLevel();
+
+    internal bool TryAdvanceLevel()
     {
-        LevelCatalog.Entry next = catalog != null ? catalog.GetNext(SceneManager.GetActiveScene().name) : null;
+        if (SceneFlow.IsTransitioning || catalog == null)
+            return false;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        LevelCatalog.Entry next = catalog.GetNext(sceneName);
         if (next != null)
             SceneFlow.LoadLevel(next.sceneName);
+        else if (catalog.IndexOf(sceneName) == catalog.levels.Count - 1 && catalog.levels.Count > 0)
+            SceneFlow.ExitToMainMenu();
+
+        return SceneFlow.IsTransitioning;
     }
 }

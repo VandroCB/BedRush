@@ -137,5 +137,6 @@ BeamSoundVolume = 1
 # ----- Progress --------------------------------------------------------------
 # 1 = every level starts unlocked (for testing)
 UnlockAllLevels = 0
+DemoCheatsEnabled = 1
 # How bright the thumbnail of a locked level is (1 = normal, 0 = black)
 LockedLevelBrightness = 0.25

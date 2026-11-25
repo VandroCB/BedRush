@@ -568,6 +568,7 @@ RectTransform:
   - {fileID: 4303851705249115540}
   - {fileID: 3419804881844935373}
   - {fileID: 7071730969418795175}
+  - {fileID: 2077000051}
   m_Father: {fileID: 4772778410512250642}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -629,6 +630,7 @@ MonoBehaviour:
   sfxSlider: {fileID: 2647067629224874981}
   musicToggle: {fileID: 0}
   difficultyDropdown: {fileID: 0}
+  silhouetteToggle: {fileID: 2077000052}
 --- !u!1 &1732723107231433056
 GameObject:
   m_ObjectHideFlags: 0
@@ -2535,3 +2537,36 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1001 &2077000053
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1406989043320977440}
+    m_Modifications:
+    - target: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -15
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+--- !u!224 &2077000051 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+  m_PrefabInstance: {fileID: 2077000053}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2077000052 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 234545579, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+  m_PrefabInstance: {fileID: 2077000053}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle

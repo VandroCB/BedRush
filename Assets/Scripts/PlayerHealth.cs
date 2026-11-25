@@ -18,6 +18,7 @@ public class PlayerHealth : MonoBehaviour
     public int MaxLives => GameConfig.PlayerMaxLives;
     public bool IsFull => Lives >= MaxLives;
     public bool IsDead => Lives <= 0;
+    public bool GodModeEnabled { get; internal set; }
 
     private float _invulnerableUntil;
 
@@ -43,7 +44,7 @@ public class PlayerHealth : MonoBehaviour
     //Removes lives. Returns false if ignored (already dead or still invulnerable)
     public bool TakeDamage(int amount)
     {
-        if (IsDead || Time.time < _invulnerableUntil)
+        if (IsDead || GodModeEnabled || Time.time < _invulnerableUntil)
             return false;
 
         Lives = Mathf.Max(0, Lives - amount);

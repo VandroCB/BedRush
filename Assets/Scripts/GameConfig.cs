@@ -50,6 +50,7 @@ public static class GameConfig
 
     // ---------- Progress ----------
     public static bool UnlockAllLevels => Number("UnlockAllLevels", 0f) > 0.5f;
+    public static bool DemoCheatsEnabled => Number("DemoCheatsEnabled", 1f) > 0.5f;
     public static float LockedLevelBrightness => Number("LockedLevelBrightness", 0.25f);
 
 

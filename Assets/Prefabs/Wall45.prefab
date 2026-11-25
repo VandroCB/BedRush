@@ -103,6 +103,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1158073419750918695}
   - component: {fileID: 6433780305133994673}
+  - component: {fileID: 7700509137771443001}
   m_Layer: 6
   m_Name: hitbox
   m_TagString: Untagged
@@ -120,7 +121,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5531460769902284053}
@@ -171,3 +172,27 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.04, y: 0.45}
   m_EdgeRadius: 0
+--- !u!114 &7700509137771443001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8321909873949786257}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ComponentVersion: 6
+  m_UseRendererSilhouette: 0
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_ApplyToSortingLayers: 00000000
+  m_ShapePath:
+  - {x: -0.02, y: -0.225, z: 0}
+  - {x: -0.02, y: 0.225, z: 0}
+  - {x: 0.02, y: 0.225, z: 0}
+  - {x: 0.02, y: -0.225, z: 0}
+  m_ShadowCastingSource: 1
+  m_CastingOption: 1

@@ -18,6 +18,7 @@ public static class GameSettings
     private const string MusicVolumeKey = "Settings_MusicVolume";
     private const string SfxVolumeKey = "Settings_SfxVolume";
     private const string MusicEnabledKey = "Settings_MusicEnabled";
+    private const string SilhouetteModeKey = "Settings_SilhouetteMode";
     private const string DifficultyKey = "Settings_Difficulty";
 
     //Raised whenever any setting changes.
@@ -28,6 +29,7 @@ public static class GameSettings
     private static float _sfxVolume;
     private static bool _musicEnabled;
     private static Difficulty _difficulty;
+    private static bool _silhouetteMode;
 
     // Makes sure everything is re-read on every Play (needed if "Enter Play Mode Options" skips domain reload).
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -87,6 +89,22 @@ public static class GameSettings
         }
     }
 
+    public static bool SilhouetteMode
+    {
+        get { EnsureLoaded(); return _silhouetteMode; }
+        set
+        {
+            EnsureLoaded();
+            if (_silhouetteMode == value)
+                return;
+
+            _silhouetteMode = value;
+            PlayerPrefs.SetInt(SilhouetteModeKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+    }
+
     private static void EnsureLoaded()
     {
         if (_loaded)
@@ -97,6 +115,8 @@ public static class GameSettings
         _musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, Mathf.Clamp01(GameConfig.DefaultMusicVolume));
         _sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, Mathf.Clamp01(GameConfig.DefaultSfxVolume));
         _musicEnabled = PlayerPrefs.GetInt(MusicEnabledKey, 1) == 1;
+
+        _silhouetteMode = PlayerPrefs.GetInt(SilhouetteModeKey, 0) != 0;
 
         int lastDifficulty = Enum.GetValues(typeof(Difficulty)).Length - 1;
         int saved = PlayerPrefs.GetInt(DifficultyKey, GameConfig.DefaultDifficulty);

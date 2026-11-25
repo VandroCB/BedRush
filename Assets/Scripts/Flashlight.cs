@@ -35,6 +35,8 @@ public class Flashlight : MonoBehaviour
     public bool IsFocused { get; private set; }
     public Vector2 AimDirection { get; private set; } = Vector2.right;
 
+    internal Light2D VisualBeam => beamLight;
+
     private float _currentAngle;
     private float _currentRange;
 
@@ -111,6 +113,15 @@ public class Flashlight : MonoBehaviour
     public void AddBattery(float percent)
     {
         Battery = Mathf.Min(MaxBattery, Battery + percent);
+    }
+
+    public bool TryRefillBattery()
+    {
+        if (Battery >= MaxBattery)
+            return false;
+
+        AddBattery(MaxBattery - Battery);
+        return true;
     }
 
     private void ReadInput()

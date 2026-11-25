@@ -5339,6 +5339,62 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value:
+      objectReference: {fileID: 1859959673}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ExitToLevelSelect
+      objectReference: {fileID: 0}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: LevelManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 2843436714913248670, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value:
+      objectReference: {fileID: 1859959673}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ExitToLevelSelect
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: LevelManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4506313154316330999, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 3852415103100820259, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
       propertyPath: player
       value: 
@@ -5445,6 +5501,21 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+--- !u!1 &1682489015 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6085826635998527120, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+  m_PrefabInstance: {fileID: 1682489014}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1682489016 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5934439954840876556, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+  m_PrefabInstance: {fileID: 1682489014}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1682489017 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3210619769671162531, guid: 131d3b1f1763d9f43b72b0d87a0b7e16, type: 3}
+  m_PrefabInstance: {fileID: 1682489014}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1693515218
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5919,10 +5990,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   player: {fileID: 16836836}
-  winPanel: {fileID: 0}
-  losePanel: {fileID: 0}
+  winPanel: {fileID: 1682489016}
+  losePanel: {fileID: 1682489017}
   catalog: {fileID: 0}
-  nextLevelButton: {fileID: 0}
+  nextLevelButton: {fileID: 1682489015}
 --- !u!4 &1859959674
 Transform:
   m_ObjectHideFlags: 0
