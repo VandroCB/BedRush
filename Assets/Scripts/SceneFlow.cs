@@ -12,10 +12,32 @@ public static class SceneFlow
 
     private static bool _openLevelSelect;
 
-    public static void LoadLevel(string sceneName)
+    public static bool IsTransitioning { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetState()
     {
+        IsTransitioning = false;
+        _openLevelSelect = false;
+    }
+
+    public static void LoadLevel(string sceneName) => LoadScene(sceneName, false);
+
+    private static void LoadScene(string sceneName, bool openLevelSelect)
+    {
+        if (IsTransitioning)
+            return;
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"Scene '{sceneName}' is missing from the build.");
+            return;
+        }
+
+        IsTransitioning = true;
+        _openLevelSelect = openLevelSelect;
         Prepare();
-        SceneManager.LoadScene(sceneName);
+        SceneManager.LoadSceneAsync(sceneName).completed += _ => IsTransitioning = false;
     }
 
     public static void RestartCurrentLevel()
@@ -25,15 +47,13 @@ public static class SceneFlow
 
     public static void ExitToMainMenu()
     {
-        _openLevelSelect = false;
-        LoadLevel(MainMenuScene);
+        LoadScene(MainMenuScene, false);
     }
 
     // Goes to the main menu and opens the level selection panel straight away.
     public static void ExitToLevelSelect()
     {
-        _openLevelSelect = true;
-        LoadLevel(MainMenuScene);
+        LoadScene(MainMenuScene, true);
     }
 
     // Used by the main menu on start: true once after ExitToLevelSelect.
@@ -42,6 +62,14 @@ public static class SceneFlow
         bool value = _openLevelSelect;
         _openLevelSelect = false;
         return value;
+    }
+
+    public static void QuitGame()
+    {
+#if !UNITY_EDITOR
+        IsTransitioning = true;
+#endif
+        Application.Quit();
     }
 
     private static void Prepare()

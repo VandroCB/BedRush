@@ -54,20 +54,22 @@ public class LevelManager : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
-        if (!LevelEnded)
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || SceneFlow.IsTransitioning)
             return;
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        if (keyboard.escapeKey.wasPressedThisFrame)
+            SceneFlow.QuitGame();
+        else if (keyboard.backspaceKey.wasPressedThisFrame)
+            SceneFlow.ExitToMainMenu();
+        else if (LevelEnded && keyboard.rKey.wasPressedThisFrame)
             RestartLevel();
     }
 
     // Called by the bed
     public void CompleteLevel()
     {
-        if (LevelEnded)
+        if (LevelEnded || SceneFlow.IsTransitioning)
             return;
 
         EndLevel();
@@ -77,6 +79,13 @@ public class LevelManager : MonoBehaviour
 
         string sceneName = SceneManager.GetActiveScene().name;
         GameProgress.MarkCompleted(sceneName);   // unlocks the next level
+
+        int index = catalog != null ? catalog.IndexOf(sceneName) : -1;
+        if (index >= 0 && index == catalog.levels.Count - 1)
+        {
+            SceneFlow.ExitToMainMenu();
+            return;
+        }
 
         if (nextLevelButton != null)
             nextLevelButton.SetActive(catalog != null && catalog.GetNext(sceneName) != null);
@@ -88,7 +97,7 @@ public class LevelManager : MonoBehaviour
     // Self explanatory lol
     private void OnPlayerDied()
     {
-        if (LevelEnded)
+        if (LevelEnded || SceneFlow.IsTransitioning)
             return;
 
         EndLevel();

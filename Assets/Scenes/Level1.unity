@@ -2490,6 +2490,14 @@ PrefabInstance:
       propertyPath: speedTier
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 284d5812ad7de174684e6ceca7a3505d, type: 3}
+      propertyPath: patrolOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 284d5812ad7de174684e6ceca7a3505d, type: 3}
+      propertyPath: patrolOffsets.Array.data[1].x
+      value: 0.35
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4051,6 +4059,14 @@ PrefabInstance:
       propertyPath: speedTier
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 284d5812ad7de174684e6ceca7a3505d, type: 3}
+      propertyPath: patrolOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 284d5812ad7de174684e6ceca7a3505d, type: 3}
+      propertyPath: patrolOffsets.Array.data[1].y
+      value: -0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5527,6 +5543,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5531460769902284053, guid: 7a15885e79fb61c45841a651a2b6f522, type: 3}
   m_PrefabInstance: {fileID: 850304317}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2077000001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1183684640868045461, guid: e63c1124f49aeaf4ba99e065ec618d8d, type: 3}
+  m_PrefabInstance: {fileID: 4470375717060706272}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1784606286 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1604165811501996553, guid: e63c1124f49aeaf4ba99e065ec618d8d, type: 3}
@@ -5817,8 +5838,8 @@ MonoBehaviour:
   player: {fileID: 16836836}
   winPanel: {fileID: 1784606286}
   losePanel: {fileID: 1616502344}
-  catalog: {fileID: 0}
-  nextLevelButton: {fileID: 0}
+  catalog: {fileID: 11400000, guid: df6e8b8363dd4c04ebc5f680d471d80c, type: 2}
+  nextLevelButton: {fileID: 2077000001}
 --- !u!4 &1859959674
 Transform:
   m_ObjectHideFlags: 0

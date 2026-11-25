@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /*
 Main menu scene: shows one panel at a time (main, level selection, settings)
@@ -22,6 +23,18 @@ public class MainMenu : MonoBehaviour
         AudioManager.PlayMenuMusic();
     }
 
+    private void Update()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || SceneFlow.IsTransitioning)
+            return;
+
+        if (keyboard.escapeKey.wasPressedThisFrame)
+            QuitGame();
+        else if (keyboard.backspaceKey.wasPressedThisFrame)
+            ShowMain();
+    }
+
     private void OnDestroy()
     {
         AudioManager.StopMusic();
@@ -34,7 +47,7 @@ public class MainMenu : MonoBehaviour
     // Optional "Quit" button. Does nothing inside the editor.
     public void QuitGame()
     {
-        Application.Quit();
+        SceneFlow.QuitGame();
     }
 
     private void Show(GameObject panelToShow)

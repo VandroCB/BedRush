@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /*
-Pause menu of a level: Esc opens it. Continue / Sound / Exit (to the level selection).
+Pause menu of a level: P opens it. Continue / Sound / Exit (to the level selection).
 Put this script on an object that is ALWAYS active (for example an empty child of the Canvas).
 The panels below are children that this script shows and hides.
 */
@@ -27,7 +27,7 @@ public class PauseMenu : MonoBehaviour
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+        if (SceneFlow.IsTransitioning || keyboard == null || !keyboard.pKey.wasPressedThisFrame)
             return;
 
         // No pause on the win / lose screens.
@@ -36,8 +36,6 @@ public class PauseMenu : MonoBehaviour
 
         if (!IsPaused)
             Pause();
-        else if (soundPanel.activeSelf)
-            ShowMain();     // Esc inside the sound panel goes back one step
         else
             Resume();
     }
