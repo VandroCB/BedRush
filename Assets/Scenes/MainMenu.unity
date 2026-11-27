@@ -904,15 +904,15 @@ RectTransform:
   m_GameObject: {fileID: 224556208}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5513462, y: 1.5513462, z: 1.5513462}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 75525856}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 600, y: 200}
+  m_SizeDelta: {x: 1000, y: 400}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &224556210
 MonoBehaviour:
@@ -931,13 +931,13 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
+  m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 100, y: 100}
-  m_Spacing: {x: 0, y: 0}
+  m_CellSize: {x: 160, y: 100}
+  m_Spacing: {x: 10, y: 10}
   m_Constraint: 0
-  m_ConstraintCount: 2
+  m_ConstraintCount: 3
 --- !u!1 &234545578
 GameObject:
   m_ObjectHideFlags: 0
@@ -1493,8 +1493,8 @@ MonoBehaviour:
   musicSlider: {fileID: 655350592}
   sfxSlider: {fileID: 1241019914}
   musicToggle: {fileID: 234545579}
-  difficultyDropdown: {fileID: 991965775}
   silhouetteToggle: {fileID: 2077000052}
+  difficultyDropdown: {fileID: 991965775}
 --- !u!114 &624616943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3554,10 +3554,10 @@ RectTransform:
   - {fileID: 1895808041}
   m_Father: {fileID: 547316034}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1140, y: 808}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1419822998
 MonoBehaviour:
@@ -4798,6 +4798,39 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2039475347}
   m_CullTransparentMesh: 1
+--- !u!224 &2077000051 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+  m_PrefabInstance: {fileID: 2077000053}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2077000052 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 234545579, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+  m_PrefabInstance: {fileID: 2077000053}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
+--- !u!1001 &2077000053
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 624616945}
+    m_Modifications:
+    - target: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -74
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
 --- !u!1 &2108443780
 GameObject:
   m_ObjectHideFlags: 0
@@ -4881,36 +4914,3 @@ SceneRoots:
   - {fileID: 547316034}
   - {fileID: 220641960}
   - {fileID: 366312715}
---- !u!1001 &2077000053
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 624616945}
-    m_Modifications:
-    - target: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -74
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
---- !u!224 &2077000051 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 234545580, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
-  m_PrefabInstance: {fileID: 2077000053}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2077000052 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 234545579, guid: eab7c2cbce8b477e95055af886abc046, type: 3}
-  m_PrefabInstance: {fileID: 2077000053}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
