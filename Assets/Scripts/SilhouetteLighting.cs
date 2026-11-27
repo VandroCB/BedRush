@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 public class SilhouetteLighting : MonoBehaviour
 {
-    private const int BeamBlendStyle = 1;
+    private const int RevealBlendStyle = 1;
 
     [SerializeField] private Transform floorRoot;
     [SerializeField] private Material floorMaterial;
@@ -12,11 +12,7 @@ public class SilhouetteLighting : MonoBehaviour
 
     private readonly List<(SpriteRenderer sprite, Material original, Material silhouette)> _sprites = new();
     private readonly List<ShadowCaster2D> _wallShadows = new();
-    private Light2D _beam;
-    private int _originalBlendStyle;
-    private float _originalShadowIntensity;
-    private float _originalShadowSoftness;
-    private bool _originalShadowsEnabled;
+    private readonly List<(Light2D light, int blendStyle, float shadowIntensity, float shadowSoftness, bool shadowsEnabled)> _revealLights = new(3);
     private bool _applied;
 
     private void OnEnable()
@@ -42,11 +38,12 @@ public class SilhouetteLighting : MonoBehaviour
         if (flashlight == null || flashlight.VisualBeam == null)
             return;
 
-        _beam = flashlight.VisualBeam;
-        _originalBlendStyle = _beam.blendStyleIndex;
-        _originalShadowIntensity = _beam.shadowIntensity;
-        _originalShadowSoftness = _beam.shadowSoftness;
-        _originalShadowsEnabled = _beam.shadowsEnabled;
+        RegisterRevealLight(flashlight.VisualBeam);
+        if (flashlight.TryGetComponent(out PlayerPowerUps powerUps))
+        {
+            RegisterRevealLight(powerUps.VisualLantern);
+            RegisterRevealLight(powerUps.VisualSuperLantern);
+        }
 
         foreach (GameObject root in roots)
         {
@@ -77,16 +74,29 @@ public class SilhouetteLighting : MonoBehaviour
 
     private void ApplySettings() => SetSilhouettes(GameSettings.SilhouetteMode);
 
+    private void RegisterRevealLight(Light2D light)
+    {
+        if (light != null)
+            _revealLights.Add((light, light.blendStyleIndex, light.shadowIntensity, light.shadowSoftness, light.shadowsEnabled));
+    }
+
     private void SetSilhouettes(bool enabled)
     {
-        if (_beam == null || _applied == enabled)
+        if (_revealLights.Count == 0 || _applied == enabled)
             return;
 
         _applied = enabled;
-        _beam.blendStyleIndex = enabled ? BeamBlendStyle : _originalBlendStyle;
-        _beam.shadowIntensity = enabled ? 1f : _originalShadowIntensity;
-        _beam.shadowSoftness = enabled ? 0f : _originalShadowSoftness;
-        _beam.shadowsEnabled = enabled || _originalShadowsEnabled;
+
+        foreach (var entry in _revealLights)
+        {
+            if (entry.light == null)
+                continue;
+
+            entry.light.blendStyleIndex = enabled ? RevealBlendStyle : entry.blendStyle;
+            entry.light.shadowIntensity = enabled ? 1f : entry.shadowIntensity;
+            entry.light.shadowSoftness = enabled ? 0f : entry.shadowSoftness;
+            entry.light.shadowsEnabled = enabled || entry.shadowsEnabled;
+        }
 
         foreach (ShadowCaster2D wall in _wallShadows)
         {

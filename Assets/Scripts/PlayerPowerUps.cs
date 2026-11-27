@@ -34,6 +34,8 @@ public class PlayerPowerUps : MonoBehaviour
     public bool HasShockwave { get; private set; }
     public bool HasStoredMask { get; private set; }
     public bool HasStoredSuperLantern { get; private set; }
+    internal Light2D VisualLantern => lanternLight;
+    internal Light2D VisualSuperLantern => superLanternLight;
 
     // Switched off by the LevelManager (end screens) and the pause menu.
     public bool ControlEnabled { get; set; } = true;
