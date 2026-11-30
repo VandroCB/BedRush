@@ -203,6 +203,7 @@ GameObject:
   - component: {fileID: 188771420}
   - component: {fileID: 188771419}
   - component: {fileID: 188771418}
+  - component: {fileID: 188771421}
   m_Layer: 6
   m_Name: Tilemap-Col
   m_TagString: Untagged
@@ -11800,7 +11801,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eab7c2cbce8b477e95055af886abc042, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SilhouetteLighting
-  floorRoot: {fileID: 0}
+  floorRoot: {fileID: 1632601033}
   floorMaterial: {fileID: 2100000, guid: eab7c2cbce8b477e95055af886abc044, type: 2}
   objectMaterial: {fileID: 2100000, guid: eab7c2cbce8b477e95055af886abc045, type: 2}
 --- !u!1001 &3648892705638199072
@@ -12112,6 +12113,76 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 284d5812ad7de174684e6ceca7a3505d, type: 3}
+--- !u!114 &188771421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188771416}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 0
+  m_ComponentVersion: 6
+  m_HasRenderer: 0
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000
+  m_ShapePath:
+  - {x: -2.8799999, y: -0.48000002, z: 0}
+  - {x: -2.8799999, y: 4.7999997, z: 0}
+  - {x: 2.72, y: 4.7999997, z: 0}
+  - {x: 2.72, y: -0.48000002, z: 0}
+  m_ShapePathHash: 0
+  m_InstanceId: 0
+  m_ShadowShape2DComponent: {fileID: 188771418}
+  m_ShadowShape2DProvider:
+    rid: 2769327440610983945
+  m_ShadowCastingSource: 2
+  m_ShadowMesh:
+    rid: 2769327440610983946
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0
+  m_PreviousEdgeProcessing: -1
+  m_PreviousShadowCastingSource: -1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_SelectionSources:
+    rid: 2769327440610983947
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 2769327440610983945
+      type: {class: ShadowShape2DProvider_Collider2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+    - rid: 2769327440610983946
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices: []
+        m_Indices:
+        m_LocalBounds:
+          m_Center: {x: 0, y: 0, z: 0}
+          m_Extent: {x: 0, y: 0, z: 0}
+        m_EdgeProcessing: 1
+        m_TrimEdge: 0
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0
+    - rid: 2769327440610983947
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 0
+        m_SelectedSource:
+          rid: -2
+        m_Provider2DCache:
+          rid: -2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

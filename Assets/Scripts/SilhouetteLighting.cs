@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Tilemaps;
 
 public class SilhouetteLighting : MonoBehaviour
 {
@@ -10,9 +11,10 @@ public class SilhouetteLighting : MonoBehaviour
     [SerializeField] private Material floorMaterial;
     [SerializeField] private Material objectMaterial;
 
-    private readonly List<(SpriteRenderer sprite, Material original, Material silhouette)> _sprites = new();
-    private readonly List<ShadowCaster2D> _wallShadows = new();
+    private readonly List<(Renderer renderer, Material original, Material silhouette)> _renderers = new();
+    private readonly List<(ShadowCaster2D caster, bool enabled)> _wallShadows = new();
     private readonly List<(Light2D light, int blendStyle, float shadowIntensity, float shadowSoftness, bool shadowsEnabled)> _revealLights = new(3);
+    private bool _initialized;
     private bool _applied;
 
     private void OnEnable()
@@ -23,8 +25,10 @@ public class SilhouetteLighting : MonoBehaviour
 
     private void Start()
     {
-        if (floorRoot == null || floorMaterial == null || objectMaterial == null)
-            return;
+        if (floorRoot == null)
+            Debug.LogWarning("Assign the floor's transform to Floor Root in Silhouette Lighting.", this);
+        if (floorMaterial == null || objectMaterial == null)
+            Debug.LogWarning("Assign both silhouette materials in Silhouette Lighting.", this);
 
         GameObject[] roots = gameObject.scene.GetRootGameObjects();
         Flashlight flashlight = null;
@@ -35,34 +39,45 @@ public class SilhouetteLighting : MonoBehaviour
                 break;
         }
 
-        if (flashlight == null || flashlight.VisualBeam == null)
-            return;
-
-        RegisterRevealLight(flashlight.VisualBeam);
-        if (flashlight.TryGetComponent(out PlayerPowerUps powerUps))
+        if (flashlight != null)
         {
-            RegisterRevealLight(powerUps.VisualLantern);
-            RegisterRevealLight(powerUps.VisualSuperLantern);
+            RegisterRevealLight(flashlight.VisualBeam);
+            if (flashlight.TryGetComponent(out PlayerPowerUps powerUps))
+            {
+                RegisterRevealLight(powerUps.VisualLantern);
+                RegisterRevealLight(powerUps.VisualSuperLantern);
+            }
         }
+        if (_revealLights.Count == 0)
+            Debug.LogWarning("Silhouette Lighting could not find any player reveal lights in this scene.", this);
 
+        int walls = LayerMask.NameToLayer("Walls");
         foreach (GameObject root in roots)
         {
-            foreach (SpriteRenderer sprite in root.GetComponentsInChildren<SpriteRenderer>(true))
+            foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
             {
-                if (sprite.transform.IsChildOf(flashlight.transform))
+                if (renderer is not (SpriteRenderer or TilemapRenderer) ||
+                    renderer.GetComponentInParent<PlayerHealth>(true) != null ||
+                    renderer.GetComponentInParent<Canvas>(true) != null)
                     continue;
 
-                Material silhouette = sprite.transform.IsChildOf(floorRoot) ? floorMaterial : objectMaterial;
-                _sprites.Add((sprite, sprite.sharedMaterial, silhouette));
+                if (floorRoot == null && renderer is TilemapRenderer)
+                    continue;
+
+                bool isFloor = floorRoot != null && renderer.transform.IsChildOf(floorRoot);
+                Material silhouette = isFloor ? floorMaterial : objectMaterial;
+                if (silhouette != null)
+                    _renderers.Add((renderer, renderer.sharedMaterial, silhouette));
             }
 
             foreach (ShadowCaster2D wall in root.GetComponentsInChildren<ShadowCaster2D>(true))
             {
-                if (wall.gameObject.layer == LayerMask.NameToLayer("Walls"))
-                    _wallShadows.Add(wall);
+                if (wall.gameObject.layer == walls)
+                    _wallShadows.Add((wall, wall.enabled));
             }
         }
 
+        _initialized = true;
         ApplySettings();
     }
 
@@ -82,7 +97,7 @@ public class SilhouetteLighting : MonoBehaviour
 
     private void SetSilhouettes(bool enabled)
     {
-        if (_revealLights.Count == 0 || _applied == enabled)
+        if (!_initialized || _applied == enabled)
             return;
 
         _applied = enabled;
@@ -98,16 +113,16 @@ public class SilhouetteLighting : MonoBehaviour
             entry.light.shadowsEnabled = enabled || entry.shadowsEnabled;
         }
 
-        foreach (ShadowCaster2D wall in _wallShadows)
+        foreach (var entry in _wallShadows)
         {
-            if (wall != null)
-                wall.enabled = enabled;
+            if (entry.caster != null)
+                entry.caster.enabled = enabled || entry.enabled;
         }
 
-        foreach (var entry in _sprites)
+        foreach (var entry in _renderers)
         {
-            if (entry.sprite != null)
-                entry.sprite.sharedMaterial = enabled ? entry.silhouette : entry.original;
+            if (entry.renderer != null)
+                entry.renderer.sharedMaterial = enabled ? entry.silhouette : entry.original;
         }
     }
 }
