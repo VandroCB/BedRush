@@ -14,12 +14,24 @@ public enum MonsterSpeed
 // and can't hurt the player until it recovers.
 // Touching the player removes hearts.
 
-[RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+[RequireComponent(typeof(Rigidbody2D))]
 public class Monster : MonoBehaviour
 {
-    private enum Behaviour { Patrol, Chase, Search, Retreat, Stunned }
+    private enum Behaviour { Guard, Patrol, Wander, Chase, Search, Retreat, Stunned }
+    private enum AutonomousMode { Automatic, Guard, Patrol, Wander }
 
-    private static readonly DecisionAction<Monster, Behaviour> PatrolAction = new(Behaviour.Patrol);
+    private const float ArrivalTolerance = 0.025f;
+    private const float WanderMinimumDistance = 0.18f;
+    private const int WanderSamples = 5;
+    private const float WanderRetryInterval = 0.3f;
+    private const float WanderStallInterval = 1.5f;
+
+    private static readonly DecisionNode<Monster, Behaviour> AutonomousAction =
+        new Decision<Monster, Behaviour>(monster => monster.autonomousMode == AutonomousMode.Wander,
+            new DecisionAction<Monster, Behaviour>(Behaviour.Wander),
+            new Decision<Monster, Behaviour>(monster => monster.autonomousMode != AutonomousMode.Guard && monster._patrolPositions.Length > 0,
+                new DecisionAction<Monster, Behaviour>(Behaviour.Patrol),
+                new DecisionAction<Monster, Behaviour>(Behaviour.Guard)));
 
     private static readonly DecisionNode<Monster, Behaviour> BehaviourTree =
         new Decision<Monster, Behaviour>(monster => monster.IsStunned,
@@ -27,24 +39,29 @@ public class Monster : MonoBehaviour
             new Decision<Monster, Behaviour>(monster => monster.IsBlinded,
                 new DecisionAction<Monster, Behaviour>(Behaviour.Retreat),
                 new Decision<Monster, Behaviour>(monster => monster.PlayerHidden,
-                    PatrolAction,
+                    AutonomousAction,
                     new Decision<Monster, Behaviour>(monster => monster.CanSeePlayer(),
                         new DecisionAction<Monster, Behaviour>(Behaviour.Chase),
                         new Decision<Monster, Behaviour>(monster => monster._loseSightTimer > 0f,
                             new DecisionAction<Monster, Behaviour>(Behaviour.Search),
-                            PatrolAction)))));
+                            AutonomousAction)))));
 
     [Header("Behaviour")]
     [Tooltip("How fast this monster moves. The actual speeds are in GameConfig.txt")]
     [SerializeField] private MonsterSpeed speedTier = MonsterSpeed.Normal;
+    [Tooltip("Automatic preserves existing routes and uses Guard when no route is assigned.")]
+    [SerializeField] private AutonomousMode autonomousMode;
     [Tooltip("Optional patrol waypoints in the scene.")]
     [SerializeField] private Transform[] patrolPoints;
-    [Tooltip("Waypoints relative to the spawn, used when no scene waypoints are assigned. Leave both empty for a guard.")]
+    [Tooltip("Waypoints relative to the spawn, used when no scene waypoints are assigned.")]
     [SerializeField] private Vector2[] patrolOffsets;
+    [Min(WanderMinimumDistance)] [SerializeField] private float wanderRadius = 0.65f;
+    [Min(0f)] [SerializeField] private float wanderPauseSeconds = 0.45f;
     [Tooltip("Layers that block its line of sight: Walls")]
     [SerializeField] private LayerMask sightBlockers;
 
     [Header("References")]
+    [SerializeField] private Collider2D physicalCollider;
     [Tooltip("Player to hunt. Empty = found automatically")]
     [SerializeField] private PlayerHealth player;
 
@@ -72,6 +89,12 @@ public class Monster : MonoBehaviour
     private int _patrolIndex;
     private Behaviour _behaviour;
     private MonsterNavigation _navigation;
+    private Vector2 _spawnPosition;
+    private Vector2 _wanderDestination;
+    private Vector2 _wanderProgressPosition;
+    private bool _hasWanderDestination;
+    private float _wanderRetryAt;
+    private float _wanderStallAt;
 
     private Vector2 _lastKnownPlayerPosition;
     private float _loseSightTimer;
@@ -101,7 +124,8 @@ public class Monster : MonoBehaviour
         _rigidbody.freezeRotation = true;
         _rigidbody.interpolation = RigidbodyInterpolation2D.Interpolate;
         _rigidbody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        _navigation = new MonsterNavigation(_rigidbody, GetComponent<BoxCollider2D>(), sightBlockers);
+        _navigation = new MonsterNavigation(_rigidbody, FindPhysicalCollider(), sightBlockers);
+        _spawnPosition = _rigidbody.position;
         _speedMultiplier = GameConfig.MonsterSpeedMultiplier;
 
         _health = GameConfig.MonsterMaxHealth;
@@ -125,6 +149,27 @@ public class Monster : MonoBehaviour
         if (sprite != null)
             _normalColor = sprite.color;
     }
+
+    private Collider2D FindPhysicalCollider()
+    {
+        if (physicalCollider != null)
+            return IsPhysicalCollider(physicalCollider) ? physicalCollider : null;
+
+        Collider2D selected = null;
+        foreach (Collider2D candidate in GetComponentsInChildren<Collider2D>())
+        {
+            if (!IsPhysicalCollider(candidate))
+                continue;
+            if (selected != null)
+                return null;
+            selected = candidate;
+        }
+        return selected;
+    }
+
+    private bool IsPhysicalCollider(Collider2D candidate) =>
+        candidate is BoxCollider2D or CapsuleCollider2D && candidate.enabled && !candidate.isTrigger &&
+        candidate.gameObject.activeInHierarchy && candidate.attachedRigidbody == _rigidbody;
 
     private void Start()
     {
@@ -151,8 +196,16 @@ public class Monster : MonoBehaviour
         {
             if (selected != Behaviour.Search)
                 _navigation.Clear();
+            if (selected == Behaviour.Wander)
+            {
+                _hasWanderDestination = false;
+                _wanderRetryAt = Time.fixedTime;
+            }
             _behaviour = selected;
         }
+
+        if (selected is Behaviour.Guard or Behaviour.Patrol or Behaviour.Wander)
+            _loseSightTimer = 0f;
 
         switch (selected)
         {
@@ -171,9 +224,14 @@ public class Monster : MonoBehaviour
             case Behaviour.Search:
                 _rigidbody.linearVelocity = _navigation.VelocityTo(_lastKnownPlayerPosition, Speed, false);
                 break;
+            case Behaviour.Guard:
+                _rigidbody.linearVelocity = Vector2.zero;
+                break;
             case Behaviour.Patrol:
-                _loseSightTimer = 0f;
                 _rigidbody.linearVelocity = Patrol();
+                break;
+            case Behaviour.Wander:
+                _rigidbody.linearVelocity = Wander();
                 break;
         }
     }
@@ -247,21 +305,84 @@ public class Monster : MonoBehaviour
         if (distance < 0.001f)
             return true;
 
-        return Physics2D.Raycast(_rigidbody.position, toPlayer / distance, distance, sightBlockers).collider == null;
+        return !_navigation.IsSightBlocked(_rigidbody.position, toPlayer / distance, distance);
     }
 
     private Vector2 Patrol()
     {
-        if (_patrolPositions.Length == 0)
-            return Vector2.zero;
-
         Vector2 target = _patrolPositions[_patrolIndex];
-        if (_patrolPositions.Length > 1 && Vector2.Distance(_rigidbody.position, target) < 0.025f)
+        if (_patrolPositions.Length > 1 && Vector2.Distance(_rigidbody.position, target) < ArrivalTolerance)
         {
             _patrolIndex = (_patrolIndex + 1) % _patrolPositions.Length;
             target = _patrolPositions[_patrolIndex];
         }
 
         return _navigation.VelocityTo(target, Speed * GameConfig.MonsterPatrolSpeedFactor, true);
+    }
+
+    private Vector2 Wander()
+    {
+        float now = Time.fixedTime;
+        Vector2 position = _rigidbody.position;
+        if (!_hasWanderDestination)
+        {
+            if (now < _wanderRetryAt)
+                return Vector2.zero;
+
+            _wanderRetryAt = now + WanderRetryInterval;
+            if (!TryChooseWanderDestination(position, out _wanderDestination))
+                return Vector2.zero;
+
+            _hasWanderDestination = true;
+            _wanderProgressPosition = position;
+            _wanderStallAt = now + WanderStallInterval;
+        }
+
+        bool arrived = (position - _wanderDestination).sqrMagnitude < ArrivalTolerance * ArrivalTolerance;
+        if ((position - _wanderProgressPosition).sqrMagnitude >= ArrivalTolerance * ArrivalTolerance)
+        {
+            _wanderProgressPosition = position;
+            _wanderStallAt = now + WanderStallInterval;
+        }
+
+        if (arrived || now >= _wanderStallAt)
+        {
+            _hasWanderDestination = false;
+            _wanderRetryAt = now + (arrived ? Mathf.Max(0f, wanderPauseSeconds) : WanderRetryInterval);
+            _navigation.Clear();
+            return Vector2.zero;
+        }
+
+        return _navigation.VelocityTo(_wanderDestination, Speed * GameConfig.MonsterPatrolSpeedFactor, true);
+    }
+
+    private bool TryChooseWanderDestination(Vector2 position, out Vector2 destination)
+    {
+        bool triedDetour = false;
+        for (int sample = 0; sample < WanderSamples; sample++)
+        {
+            Vector2 candidate = _spawnPosition + Random.insideUnitCircle * wanderRadius;
+            if ((candidate - position).sqrMagnitude < WanderMinimumDistance * WanderMinimumDistance ||
+                !_navigation.IsDestinationFree(candidate))
+                continue;
+
+            if (_navigation.HasDirectPath(candidate))
+            {
+                destination = candidate;
+                return true;
+            }
+
+            if (triedDetour)
+                continue;
+            triedDetour = true;
+            if (_navigation.TryPlanDestination(candidate))
+            {
+                destination = candidate;
+                return true;
+            }
+        }
+
+        destination = default;
+        return false;
     }
 }

@@ -18,22 +18,32 @@ internal sealed class MonsterNavigation
     private readonly Rigidbody2D _body;
     private readonly Vector2 _footprint;
     private readonly Vector2 _offset;
+    private readonly bool _validFootprint;
     private readonly ContactFilter2D _walls;
     private readonly RaycastHit2D[] _hit = new RaycastHit2D[1];
+    private readonly Collider2D[] _overlap = new Collider2D[1];
     private readonly List<Vector2> _route = new();
     private Vector2 _plannedGoal;
     private int _waypoint;
     private float _nextSearch;
     private bool _foundRoute;
 
-    public MonsterNavigation(Rigidbody2D body, BoxCollider2D collider, LayerMask blockers)
+    public MonsterNavigation(Rigidbody2D body, Collider2D collider, LayerMask blockers)
     {
         _body = body;
-        _offset = (Vector2)collider.bounds.center - body.position;
-        Vector2 size = collider.bounds.size;
-        _footprint = new Vector2(Mathf.Round(size.x * 10000f), Mathf.Round(size.y * 10000f)) / 10000f;
         _walls = new ContactFilter2D { useTriggers = false };
         _walls.SetLayerMask(blockers);
+
+        if (collider != null)
+        {
+            Bounds bounds = collider.bounds;
+            _offset = (Vector2)bounds.center - body.position;
+            _footprint = new Vector2(Mathf.Round(bounds.size.x * 10000f), Mathf.Round(bounds.size.y * 10000f)) / 10000f;
+            _validFootprint = _footprint.x > CastInset && _footprint.y > CastInset;
+        }
+
+        if (!_validFootprint)
+            Debug.LogWarning("Monster navigation requires one active solid box or capsule collider on its body.", body);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -45,6 +55,9 @@ internal sealed class MonsterNavigation
 
     public Vector2 VelocityTo(Vector2 destination, float speed, bool arrive)
     {
+        if (!_validFootprint)
+            return Vector2.zero;
+
         Vector2 position = _body.position + _offset;
         Vector2 goal = destination + _offset;
 
@@ -61,12 +74,7 @@ internal sealed class MonsterNavigation
         bool routeBlocked = _waypoint >= _route.Count || !CanTravel(position, _route[_waypoint]);
 
         if (now >= _nextSearch && (goalMoved || routeBlocked))
-        {
-            _plannedGoal = goal;
-            _waypoint = 0;
-            _foundRoute = Grid().FindPath(position, goal, _route);
-            _nextSearch = now + (_foundRoute ? ReplanInterval : RetryInterval);
-        }
+            PlanRoute(position, goal);
 
         if (!_foundRoute)
             return Vector2.zero;
@@ -78,6 +86,34 @@ internal sealed class MonsterNavigation
             return Vector2.zero;
 
         return Steering(_route[_waypoint] - position, speed, arrive && _waypoint == _route.Count - 1);
+    }
+
+    public bool IsSightBlocked(Vector2 origin, Vector2 direction, float distance) =>
+        Physics2D.Raycast(origin, direction, _walls, _hit, distance) > 0;
+
+    public bool IsDestinationFree(Vector2 destination) => _validFootprint &&
+        Physics2D.OverlapBox(destination + _offset, _footprint + Vector2.one * GridClearance, 0f, _walls, _overlap) == 0;
+
+    public bool HasDirectPath(Vector2 destination) => _validFootprint && CanTravel(_body.position + _offset, destination + _offset);
+
+    public bool TryPlanDestination(Vector2 destination)
+    {
+        if (!IsDestinationFree(destination))
+            return false;
+
+        Vector2 position = _body.position + _offset;
+        Vector2 goal = destination + _offset;
+        Clear();
+        return CanTravel(position, goal) || PlanRoute(position, goal);
+    }
+
+    private bool PlanRoute(Vector2 position, Vector2 goal)
+    {
+        _plannedGoal = goal;
+        _waypoint = 0;
+        _foundRoute = Grid().FindPath(position, goal, _route);
+        _nextSearch = Time.fixedTime + (_foundRoute ? ReplanInterval : RetryInterval);
+        return _foundRoute;
     }
 
     public void Clear()

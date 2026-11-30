@@ -204,7 +204,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8371635361583861176, guid: 99bbc5a22acf4be4eaf0c954cc76bb1f, type: 3}
       propertyPath: patrolOffsets.Array.data[1].x
-      value: 0.35
+      value: 0.247
+      objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 99bbc5a22acf4be4eaf0c954cc76bb1f, type: 3}
+      propertyPath: patrolOffsets.Array.data[1].y
+      value: 0.247
+      objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 99bbc5a22acf4be4eaf0c954cc76bb1f, type: 3}
+      propertyPath: autonomousMode
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6498,6 +6506,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MonsterNormal (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 8371635361583861176, guid: 99bbc5a22acf4be4eaf0c954cc76bb1f, type: 3}
+      propertyPath: autonomousMode
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6592,7 +6604,7 @@ GameObject:
   - component: {fileID: 2110839900}
   - component: {fileID: 2110839899}
   - component: {fileID: 2110839898}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tilemap-Col
   m_TagString: Untagged
   m_Icon: {fileID: 0}
