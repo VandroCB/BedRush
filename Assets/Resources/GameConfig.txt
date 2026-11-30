@@ -68,7 +68,7 @@ MonsterSpeedFastPx = 40
 # Walking speed while patrolling, as a fraction of the tier speed
 MonsterPatrolSpeedFactor = 0.6
 # How far a monster can notice the player (needs a clear line of sight)
-MonsterDetectRadiusPx = 192
+MonsterDetectRadiusPx = 40
 # Seconds a monster keeps hunting the last place it saw the player
 MonsterLoseSightSeconds = 1.5
 # Seconds a blinded monster walks back along its own steps (after the beam leaves it)
@@ -83,10 +83,10 @@ FocusDamagePerSecond = 0
 
 # ----- Camera ----------------------------------------------------------------
 # The player can move inside this box without the camera moving
-CameraDeadZoneWidthPx = 8
+CameraDeadZoneWidthPx = 6
 CameraDeadZoneHeightPx = 6
 # How snappily the camera catches up (0 = instant)
-CameraFollowSharpness = 2
+CameraFollowSharpness = 0
 
 # ----- Super Lantern power-up ------------------------------------------------
 SuperLanternDuration = 6
