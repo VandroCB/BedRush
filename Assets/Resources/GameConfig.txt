@@ -26,10 +26,10 @@ HeartPickupLives = 1
 # ----- Flashlight ------------------------------------------------------------
 # Normal beam (reveals things, does not scare monsters)
 BeamAngleDeg = 60
-BeamRangePx = 32
+BeamRangePx = 24
 # Focused beam (hold right click): thin line that blinds the first monster it hits
 FocusAngleDeg = 4
-FocusRangePx = 64
+FocusRangePx = 44
 # Thickness of the invisible hit-test used for the focused beam
 FocusBeamWidthPx = 8
 # Soft edge of the cone: inner angle = outer angle * this ratio (1 = hard edge)
@@ -49,7 +49,7 @@ BatteryPickupPercent = 25
 
 # ----- Lantern power-up ------------------------------------------------------
 LanternDuration = 20
-LanternRadiusPx = 32
+LanternRadiusPx = 16
 LanternColor = FFE9A8
 LanternIntensity = 0.9
 
@@ -90,19 +90,19 @@ CameraFollowSharpness = 0
 
 # ----- Super Lantern power-up ------------------------------------------------
 SuperLanternDuration = 6
-SuperLanternRadiusPx = 96
+SuperLanternRadiusPx = 10
 SuperLanternColor = BFE4FF
 SuperLanternIntensity = 1
 # Speed at which monsters are pushed out of the halo (make it higher than PlayerSpeedPx, or walking towards a monster would catch up with it)
 SuperLanternRepelSpeedPx = 200
 
 # ----- Mask power-up ---------------------------------------------------------
-MaskDuration = 20
+MaskDuration = 10
 
 # ----- Shockwave power-up ----------------------------------------------------
-ShockwaveRadiusPx = 128
+ShockwaveRadiusPx = 20
 # Seconds a monster stays knocked out (its hitbox is off during this time)
-ShockwaveStunSeconds = 10
+ShockwaveStunSeconds = 6
 
 
 # ----- Difficulty --------------------------------------------------------------
